@@ -1,0 +1,18 @@
+{
+  "YES875": {
+    "search_keywords": "yas 875 alto sax",
+    "sort_order": "13",
+    "min_price": 200,
+    "max_price": 9999,
+    "sold_items": true,
+    "us_only": true,
+    "condition_selection": [],
+    "required_keywords": "",
+    "excluded_keywords": "23,21,480,61,26,52,200,selmer",
+    "buying_format": "All",
+    "min_bids": 0,
+    "max_pages": 1,
+    "deep_scrape": false,
+    "max_listings_to_detail": null
+  }
+}

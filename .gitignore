@@ -1,0 +1,36 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Project-specific
+results.json
+scrape_results/
+
+# Playwright
+.playwright/
+playwright-report/
+test-results/
+
+# Environment variables
+.env
+
+# Streamlit
+.streamlit/secrets.toml
+
+models/
+
