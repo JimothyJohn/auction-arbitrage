@@ -11,6 +11,7 @@ dependencies = [
     "pandas>=2.0.0",
     "google-genai>=0.2.0",
     "tenacity>=8.0.0",
+    "plotly>=6.4.0",
 ]
 
 [project.scripts]

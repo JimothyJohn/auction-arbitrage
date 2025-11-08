@@ -33,6 +33,6 @@ test-results/
 .streamlit/secrets.toml
 
 models/
-
-scrape_results
+logs/
 filter_presets.json
+

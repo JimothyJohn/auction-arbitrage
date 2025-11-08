@@ -7,6 +7,8 @@ from urllib.parse import urlparse, parse_qs
 
 from playwright.async_api import async_playwright, Page, Browser
 
+from .scraper_utils import setup_fast_page
+
 
 class EbayScraper:
     """Scraper for eBay sold auction listings."""
@@ -50,6 +52,9 @@ class EbayScraper:
                 headless=self.headless, slow_mo=self.slow_mo
             )
             page = await self.browser.new_page()
+
+            # Apply performance optimizations
+            await setup_fast_page(page)
 
             try:
                 # Load the page
@@ -147,6 +152,9 @@ class EbayScraper:
                 headless=self.headless, slow_mo=self.slow_mo
             )
             page = await self.browser.new_page()
+
+            # Apply performance optimizations
+            await setup_fast_page(page)
 
             all_listings = []
             current_page = 1
@@ -322,6 +330,7 @@ class EbayScraper:
             sold_date = await sold_date_elem.inner_text() if sold_date_elem else None
 
             return {
+                'platform': 'eBay',
                 'title': title,
                 'price': price,
                 'link': link,
@@ -403,6 +412,7 @@ class EbayScraper:
                 print(f"Scraping detail page {idx}/{total}: {listing['title'][:50]}...")
 
                 page = await self.browser.new_page()
+                await setup_fast_page(page)
                 await page.goto(listing['link'], wait_until="domcontentloaded", timeout=60000)
 
                 # Wait for main content to load
@@ -486,17 +496,53 @@ class EbayScraper:
             if seller_elem:
                 details['seller'] = (await seller_elem.inner_text()).strip()
 
-            # Extract seller feedback score and rating
-            feedback_elem = await page.query_selector('.ux-seller-section__item--seller .ux-textspans--BOLD')
-            if feedback_elem:
-                feedback_text = await feedback_elem.inner_text()
-                details['seller_feedback'] = feedback_text.strip()
+            # Extract seller feedback score and rating with improved parsing
+            # Try multiple selectors for feedback link
+            feedback_link = await page.query_selector('a[href*="/fdbk/feedback_profile"], .ux-seller-section__item--seller a')
+            if feedback_link:
+                feedback_text = await feedback_link.inner_text()
+                details['seller_feedback_raw'] = feedback_text.strip()
 
-            # Extract seller rating/stars (percentage)
-            rating_elem = await page.query_selector('.ux-seller-section__item--seller .ux-textspans--SECONDARY')
-            if rating_elem:
-                rating_text = await rating_elem.inner_text()
-                details['seller_rating'] = rating_text.strip()
+                # Parse feedback count (e.g., "1,234" or "5432")
+                feedback_match = re.search(r'([\d,]+)', feedback_text)
+                if feedback_match:
+                    feedback_count = int(feedback_match.group(1).replace(',', ''))
+                    details['seller_feedback_count'] = feedback_count
+
+            # Try to find positive rating percentage
+            # Look for patterns like "99.2% positive" or "100% positive"
+            rating_selectors = [
+                '.ux-seller-section__item--seller .ux-textspans--SECONDARY',
+                '.ux-seller-section__item--seller span',
+                '[class*="positive"]'
+            ]
+
+            for selector in rating_selectors:
+                rating_elem = await page.query_selector(selector)
+                if rating_elem:
+                    rating_text = await rating_elem.inner_text()
+                    # Extract percentage (e.g., "99.2%" or "100%")
+                    percent_match = re.search(r'(\d+(?:\.\d+)?)\s*%', rating_text)
+                    if percent_match:
+                        details['seller_positive_rating'] = float(percent_match.group(1))
+                        details['seller_rating_text'] = rating_text.strip()
+                        break
+
+            # Also try to extract from anywhere in seller section if not found
+            if 'seller_positive_rating' not in details:
+                seller_section = await page.query_selector('.ux-seller-section')
+                if seller_section:
+                    seller_text = await seller_section.inner_text()
+                    # Look for percentage in the entire seller section
+                    percent_match = re.search(r'(\d+(?:\.\d+)?)\s*%\s*positive', seller_text, re.IGNORECASE)
+                    if percent_match:
+                        details['seller_positive_rating'] = float(percent_match.group(1))
+
+                    # Look for feedback count
+                    if 'seller_feedback_count' not in details:
+                        feedback_match = re.search(r'(\d{1,3}(?:,\d{3})*)\s*(?:feedback|ratings?)', seller_text, re.IGNORECASE)
+                        if feedback_match:
+                            details['seller_feedback_count'] = int(feedback_match.group(1).replace(',', ''))
 
             # Extract item location
             location_elem = await page.query_selector('[data-testid="ux-location-section"] .ux-textspans')

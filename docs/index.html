@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auction Arbitrage - Find Profitable Musical Instrument Deals</title>
+    <meta name="description" content="Find profitable buying and selling opportunities for musical instruments by analyzing sold listings across eBay and Reverb.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header .subtitle {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .hero-buttons {
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            margin: 10px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .content {
+            background: white;
+            border-radius: 12px;
+            padding: 60px 40px;
+            margin-top: -40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        h3 {
+            font-size: 1.8em;
+            margin-top: 40px;
+            margin-bottom: 15px;
+            color: #764ba2;
+        }
+
+        .why-section {
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 8px;
+            margin: 40px 0;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .feature-card h4 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .feature-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .feature-card li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .feature-card li:before {
+            content: "";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .use-case {
+            background: white;
+            border: 2px solid #e9ecef;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .use-case h4 {
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        code {
+            background: #f1f3f5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #e03e3e;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        .code-block code {
+            background: transparent;
+            color: #f7fafc;
+            padding: 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+            margin-top: 40px;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .emoji {
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.5em;
+            }
+
+            header .subtitle {
+                font-size: 1.2em;
+            }
+
+            .content {
+                padding: 40px 20px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="emoji">=Ž</span> Auction Arbitrage</h1>
+            <p class="subtitle">Find profitable buying and selling opportunities for musical instruments</p>
+            <p>Analyze sold listings from eBay and Reverb to identify undervalued items and make data-driven flipping decisions</p>
+
+            <div class="hero-buttons">
+                <a href="https://github.com/yourusername/sax-scraper" class="btn">View on GitHub</a>
+                <a href="#getting-started" class="btn btn-secondary">Get Started</a>
+            </div>
+        </header>
+
+        <div class="content">
+            <section class="why-section">
+                <h2><span class="emoji"><¯</span> Why Auction Arbitrage Exists</h2>
+                <p style="font-size: 1.2em; margin-bottom: 20px;">
+                    The musical instrument market is fragmented across multiple platforms, creating opportunities for arbitrage but making it difficult to track and compare prices efficiently.
+                </p>
+
+                <h3>The Problem</h3>
+                <ul style="margin-left: 20px; margin-bottom: 20px;">
+                    <li><strong>Price Fragmentation:</strong> The same instrument can sell for vastly different prices on eBay vs Reverb</li>
+                    <li><strong>Manual Research is Slow:</strong> Checking both platforms manually for every item wastes hours</li>
+                    <li><strong>No Historical Context:</strong> It's hard to know if a listing is actually a good deal without sold data</li>
+                    <li><strong>Platform Differences:</strong> Each marketplace has different search interfaces and data formats</li>
+                    <li><strong>Seller Quality Unknown:</strong> Without reputation data, it's risky to buy from unknown sellers</li>
+                </ul>
+
+                <h3>The Solution</h3>
+                <p style="font-size: 1.1em;">
+                    <strong>Auction Arbitrage</strong> automates the entire research process by scraping sold listings from both eBay and Reverb simultaneously, analyzing price distributions, extracting seller reputation data, and presenting everything in a unified interface.
+                </p>
+            </section>
+
+            <h2><span class="emoji">(</span> What It Does</h2>
+            <p style="font-size: 1.1em; margin-bottom: 30px;">
+                Auction Arbitrage is a web-based tool that helps you find profitable deals by:
+            </p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <h4><span class="emoji">=</span> Unified Scraping</h4>
+                    <ul>
+                        <li>Search eBay and Reverb simultaneously</li>
+                        <li>Shared filters for both platforms</li>
+                        <li>Up to 240 results per page (eBay)</li>
+                        <li>Multi-page scraping support</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4><span class="emoji">=Ê</span> Price Analysis</h4>
+                    <ul>
+                        <li>Median, Bid (10th), Ask (90th) percentiles</li>
+                        <li>Interactive price distribution charts</li>
+                        <li>Cross-platform price comparison</li>
+                        <li>Historical trend tracking</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4><span class="emoji"><¯</span> Smart Filtering</h4>
+                    <ul>
+                        <li>Price range filters</li>
+                        <li>Condition-based filtering</li>
+                        <li>Negative keyword exclusion</li>
+                        <li>Seller reputation filters</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4><span class="emoji">¡</span> Deep Scraping</h4>
+                    <ul>
+                        <li>Extract seller feedback scores</li>
+                        <li>Full item descriptions</li>
+                        <li>Multiple images per listing</li>
+                        <li>Item specifics and metadata</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4><span class="emoji">=¾</span> Data Export</h4>
+                    <ul>
+                        <li>Download as JSON or CSV</li>
+                        <li>Auto-save to local folder</li>
+                        <li>Import saved searches</li>
+                        <li>Combine multiple scrapes</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4><span class="emoji">=€</span> Fast & Efficient</h4>
+                    <ul>
+                        <li>Headless browser automation</li>
+                        <li>Parallel platform scraping</li>
+                        <li>Post-scrape filtering (no re-scrape)</li>
+                        <li>Configurable delays and limits</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2 id="getting-started"><span class="emoji">=€</span> Getting Started</h2>
+
+            <h3>Installation</h3>
+            <div class="code-block">
+                <code># Clone the repository
+git clone https://github.com/yourusername/sax-scraper.git
+cd sax-scraper
+
+# Install dependencies (using uv)
+uv sync
+
+# Install Playwright browsers
+playwright install chromium</code>
+            </div>
+
+            <h3>Running the App</h3>
+            <div class="code-block">
+                <code># Start the Streamlit interface
+uv run streamlit run app.py
+
+# Opens at http://localhost:8501</code>
+            </div>
+
+            <h2><span class="emoji">=¡</span> Real-World Use Cases</h2>
+
+            <div class="use-case">
+                <h4>1. Finding Arbitrage Opportunities</h4>
+                <p>Search for "Selmer Mark VI" on both platforms to compare prices:</p>
+                <ul style="margin-left: 20px;">
+                    <li>eBay median: $3,500</li>
+                    <li>Reverb median: $4,200</li>
+                    <li><strong>Opportunity:</strong> Buy on eBay below $3,200 (10th percentile), sell on Reverb near $4,000</li>
+                </ul>
+            </div>
+
+            <div class="use-case">
+                <h4>2. Deal Hunting</h4>
+                <p>Set up targeted searches with smart filtering:</p>
+                <ul style="margin-left: 20px;">
+                    <li>Search: "alto saxophone"</li>
+                    <li>Exclude: "mouthpiece, case, stand, reed"</li>
+                    <li>Sort: Price lowest first</li>
+                    <li><strong>Result:</strong> Find actual instruments, not accessories</li>
+                </ul>
+            </div>
+
+            <div class="use-case">
+                <h4>3. Market Research</h4>
+                <p>Before listing an item you own:</p>
+                <ul style="margin-left: 20px;">
+                    <li>Scrape recent sold prices</li>
+                    <li>Check 10th/50th/90th percentiles</li>
+                    <li>Analyze seller competition</li>
+                    <li><strong>Decision:</strong> Set competitive pricing based on data</li>
+                </ul>
+            </div>
+
+            <div class="use-case">
+                <h4>4. Brand/Model Tracking</h4>
+                <p>Track specific instruments over time:</p>
+                <ul style="margin-left: 20px;">
+                    <li>Scrape "Yamaha YAS-62" weekly</li>
+                    <li>Export and save historical data</li>
+                    <li>Identify seasonal patterns</li>
+                    <li><strong>Insight:</strong> Buy in summer, sell before holidays</li>
+                </ul>
+            </div>
+
+            <h2><span class="emoji">=È</span> Understanding the Metrics</h2>
+            <p style="margin-bottom: 20px;">The app provides four key price metrics to help you make informed decisions:</p>
+
+            <div class="feature-card" style="margin-bottom: 20px;">
+                <h4>Median Price (50th percentile)</h4>
+                <p>The "typical" sold price. Half of items sold above this, half below. Best representation of market value.</p>
+            </div>
+
+            <div class="feature-card" style="margin-bottom: 20px;">
+                <h4>Bid Price (10th percentile)</h4>
+                <p>The lower range. Only 10% of items sold below this price. Use this to identify great deals and set buy limits.</p>
+            </div>
+
+            <div class="feature-card" style="margin-bottom: 20px;">
+                <h4>Ask Price (90th percentile)</h4>
+                <p>The upper range. 90% of items sold below this price. Use this to set sell targets for premium items.</p>
+            </div>
+
+            <div class="feature-card">
+                <h4>Total Listings</h4>
+                <p>Number of sold items found. More data = more reliable metrics. Aim for 50+ listings for statistical significance.</p>
+            </div>
+
+            <h2><span class="emoji">=à</span> Technical Stack</h2>
+            <ul style="margin-left: 20px; font-size: 1.1em;">
+                <li><strong>Streamlit:</strong> Interactive web interface</li>
+                <li><strong>Playwright:</strong> Headless browser automation for scraping</li>
+                <li><strong>Pandas:</strong> Data analysis and manipulation</li>
+                <li><strong>Plotly:</strong> Interactive charts and visualizations</li>
+                <li><strong>Python 3.12+:</strong> Modern async/await support</li>
+            </ul>
+
+            <h2 style="margin-top: 60px;"><span class="emoji"><¯</span> Who Is This For?</h2>
+            <div class="features">
+                <div class="feature-card">
+                    <h4>Instrument Flippers</h4>
+                    <p>Find undervalued instruments on one platform to resell on another for profit.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Dealers & Shops</h4>
+                    <p>Research market prices before purchasing inventory or pricing items.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Collectors</h4>
+                    <p>Track rare instruments and get alerts when good deals appear.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Musicians</h4>
+                    <p>Find the best deals on instruments you want to buy for personal use.</p>
+                </div>
+            </div>
+
+            <div style="background: #667eea; color: white; padding: 40px; border-radius: 8px; margin-top: 60px; text-align: center;">
+                <h2 style="color: white; margin-bottom: 20px;">Ready to Find Your Next Deal?</h2>
+                <p style="font-size: 1.2em; margin-bottom: 30px;">Start finding profitable arbitrage opportunities today</p>
+                <a href="https://github.com/yourusername/sax-scraper" class="btn" style="color: #667eea;">Get Started on GitHub</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p><strong>Auction Arbitrage</strong> " Built with Streamlit and Playwright</p>
+        <p style="margin-top: 10px;">
+            <a href="https://github.com/yourusername/sax-scraper">GitHub</a> "
+            <a href="https://github.com/yourusername/sax-scraper/issues">Report Issue</a>
+        </p>
+        <p style="margin-top: 20px; opacity: 0.8;">Happy flipping! =Ž<º</p>
+    </footer>
+</body>
+</html>
